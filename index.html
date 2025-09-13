@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Cámara Web - Lenin Ávila</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+        }
+
+        .header p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .student-info {
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .camera-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .video-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            border: 3px solid #3498db;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: black;
+        }
+
+        video {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .status-bar {
+            background-color: #ecf0f1;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+            font-weight: bold;
+        }
+
+        .status-bar.listening {
+            background-color: #d5f4e6;
+            border-left-color: #27ae60;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.7; }
+        }
+
+        .controls-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 14px;
+            border: 2px solid #3498db;
+            background-color: #3498db;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            min-width: 140px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+
+        button:disabled {
+            background-color: #bdc3c7;
+            border-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .voice-btn {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        .voice-btn:hover {
+            background-color: #c0392b;
+            border-color: #c0392b;
+        }
+
+        .download-btn {
+            background-color: #27ae60;
+            border-color: #27ae60;
+        }
+
+        .download-btn:hover {
+            background-color: #219a52;
+            border-color: #219a52;
+        }
+
+        .photo-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        canvas {
+            max-width: 100%;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .photo-info {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .error-box {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+
+       
+        @media (max-width: 768px) {
+            .button-row {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 200px;
+            }
+
+            video {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>Proyecto: Cámara Web con Reconocimiento de Voz</h1>
+            <p>Desarrollo Web - Captura de Fotos por Comando de Voz</p>
+            <div class="student-info">
+                Desarrollado por: Lenin Ávila | Cuenta: #48 | Curso: 12 BTP-A | Clase: Desarrollo Web
+            </div>
+        </div>
+
+        <div class="camera-section">
+            <h2>Vista de Cámara</h2>
+            
+            <div id="error-message" class="error-box" style="display: none;"></div>
+            
+            <div class="status-bar" id="status">
+                Sistema iniciando... Presiona "Iniciar Cámara" para comenzar
+            </div>
+
+            <div class="video-container">
+                <video id="video" autoplay muted></video>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h3>Controles de la Aplicación</h3>
+            
+            <div class="button-row">
+                <button id="startCamera">Iniciar Cámara</button>
+                <button id="captureButton" disabled>Tomar Foto Manual</button>
+            </div>
+            
+            <div class="button-row">
+                <button id="voiceButton" class="voice-btn">Activar Reconocimiento de Voz</button>
+                <button id="downloadButton" class="download-btn" disabled>Descargar Última Foto</button>
+            </div>
+        </div>
+
+        <div class="photo-section">
+            <h3>Foto Capturada</h3>
+            <p>Las fotos capturadas aparecerán aquí:</p>
+            
+            <canvas id="canvas" style="display: none;"></canvas>
+            <div id="photoInfo" class="photo-info"></div>
+        </div>
+
+        <div class="footer">
+            Desarrollo Web, Profe. German Solorzano, IMLI2025
+        </div>
+    </div>
+
+    <script>
+     
+        let video, canvas, ctx, status, errorBox, photoInfo;
+        let startBtn, voiceBtn, captureBtn, downloadBtn;
+        let mediaStream = null;
+        let recognition = null;
+        let isRecognitionActive = false;
+        let currentPhotoData = null;
+
+     
+        window.addEventListener('load', function() {
+            initializeElements();
+            setupEventListeners();
+            setupSpeechRecognition();
+        });
+
+        function initializeElements() {
+            video = document.getElementById('video');
+            canvas = document.getElementById('canvas');
+            ctx = canvas.getContext('2d');
+            status = document.getElementById('status');
+            errorBox = document.getElementById('error-message');
+            photoInfo = document.getElementById('photoInfo');
+            
+            startBtn = document.getElementById('startCamera');
+            voiceBtn = document.getElementById('voiceButton');
+            captureBtn = document.getElementById('captureButton');
+            downloadBtn = document.getElementById('downloadButton');
+        }
+
+        function setupEventListeners() {
+            startBtn.addEventListener('click', startCamera);
+            voiceBtn.addEventListener('click', toggleVoiceRecognition);
+            captureBtn.addEventListener('click', takePicture);
+            downloadBtn.addEventListener('click', downloadPhoto);
+        }
+
+        async function startCamera() {
+            try {
+                status.textContent = "Solicitando acceso a la cámara...";
+                
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
+                
+                video.srcObject = mediaStream;
+                status.textContent = "Cámara activa y funcionando correctamente";
+                hideError();
+                
+                startBtn.disabled = true;
+                captureBtn.disabled = false;
+                startBtn.textContent = "Cámara Iniciada";
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Error al acceder a la cámara: ' + error.message + '. Verifica que hayas dado permisos.');
+            }
+        }
+
+        function setupSpeechRecognition() {
+    
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showError('Tu navegador no es compatible con reconocimiento de voz.');
+                voiceBtn.disabled = true;
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+          
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.lang = 'es-ES';
+
+            recognition.onstart = function() {
+                isRecognitionActive = true;
+                status.textContent = "Escuchando... Di 'foto' para capturar una imagen";
+                status.classList.add('listening');
+                voiceBtn.textContent = "Detener Reconocimiento";
+            };
+
+            recognition.onresult = function(event) {
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        const transcript = event.results[i][0].transcript.toLowerCase();
+                        console.log('Escuchado:', transcript);
+                        
+                        if (transcript.includes('foto')) {
+                            takePicture();
+                            status.textContent = "¡Foto capturada por comando de voz!";
+                            setTimeout(function() {
+                                if (isRecognitionActive) {
+                                    status.textContent = "Escuchando... Di 'foto' para capturar una imagen";
+                                }
+                            }, 3000);
+                        }
+                    }
+                }
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Error de reconocimiento:', event.error);
+                showError('Error en reconocimiento de voz: ' + event.error);
+            };
+
+            recognition.onend = function() {
+                if (isRecognitionActive) {
+              
+                    setTimeout(function() {
+                        if (isRecognitionActive) {
+                            recognition.start();
+                        }
+                    }, 500);
+                }
+            };
+        }
+
+        function toggleVoiceRecognition() {
+            if (!recognition) return;
+
+            if (isRecognitionActive) {
+                stopVoiceRecognition();
+            } else {
+                startVoiceRecognition();
+            }
+        }
+
+        function startVoiceRecognition() {
+            if (!recognition) return;
+            
+            try {
+                recognition.start();
+            } catch (error) {
+                console.error('Error al iniciar reconocimiento:', error);
+            }
+        }
+
+        function stopVoiceRecognition() {
+            isRecognitionActive = false;
+            if (recognition) {
+                recognition.stop();
+            }
+            status.textContent = "Reconocimiento de voz desactivado";
+            status.classList.remove('listening');
+            voiceBtn.textContent = "Activar Reconocimiento de Voz";
+        }
+
+        function takePicture() {
+            if (!mediaStream) {
+                showError('Primero debes iniciar la cámara');
+                return;
+            }
+
+          
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            
+            ctx.drawImage(video, 0, 0);
+            
+        
+            canvas.style.display = 'block';
+            
+          
+            currentPhotoData = canvas.toDataURL('image/png');
+            
+         
+            downloadBtn.disabled = false;
+            
+       
+            const fecha = new Date();
+            photoInfo.innerHTML = 
+                '<strong>Información de la foto:</strong><br>' +
+                'Fecha: ' + fecha.toLocaleDateString() + '<br>' +
+                'Hora: ' + fecha.toLocaleTimeString() + '<br>' +
+                'Resolución: ' + canvas.width + ' x ' + canvas.height + ' píxeles<br>' +
+                'Formato: PNG';
+            
+            status.textContent = "Foto capturada exitosamente";
+        }
+
+        function downloadPhoto() {
+            if (!currentPhotoData) {
+                showError('No hay ninguna foto para descargar');
+                return;
+            }
+
+            const enlace = document.createElement('a');
+            const fecha = new Date();
+            const nombreArchivo = 'foto_proyecto_' + 
+                fecha.getFullYear() + '_' + 
+                (fecha.getMonth() + 1) + '_' + 
+                fecha.getDate() + '_' + 
+                fecha.getHours() + '_' + 
+                fecha.getMinutes() + '.png';
+            
+            enlace.download = nombreArchivo;
+            enlace.href = currentPhotoData;
+            enlace.click();
+            
+            status.textContent = "Foto descargada como: " + nombreArchivo;
+        }
+
+        function showError(mensaje) {
+            errorBox.textContent = mensaje;
+            errorBox.style.display = 'block';
+        }
+
+        function hideError() {
+            errorBox.style.display = 'none';
+        }
+
+      
+        window.addEventListener('beforeunload', function() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+            }
+            if (recognition && isRecognitionActive) {
+                recognition.stop();
+            }
+        });
+    </script>
+</body>
+</html>
